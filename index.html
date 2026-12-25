@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un cielo para Nicky</title>
+<meta name="claude:search" content="Tarjeta de cumpleaños para Nicky: un cielo estrellado que se gira 360 grados. Al tocar las estrellas aparecen mensajes y las constelaciones escriben su nombre; después se abre una carta animada.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:#0d0930;color:#fff;font-family:Quicksand,sans-serif;font-weight:500;text-align:center;overflow:hidden}
+main{position:relative;height:100%}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+h1,.glow{font-family:Pacifico,cursive;font-weight:400;background:linear-gradient(90deg,#ff8ac6,#ffe27a,#7ee8ff,#c59bff,#ff8ac6);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:g 6s linear infinite;filter:drop-shadow(0 0 10px #ff8ac699);line-height:1.6}
+@keyframes g{to{background-position:300%}}
+h1{position:absolute;top:8px;left:0;right:0;margin:0;font-size:clamp(26px,7vw,44px);pointer-events:none}
+#msg{position:absolute;bottom:24px;left:16px;right:16px;margin:auto;max-width:420px;padding:14px;border-radius:20px;background:#2a1a63dd;border:1px solid #c59bff;font-size:18px;pointer-events:none}
+#abrir{position:absolute;top:54%;left:50%;translate:-50% -50%;width:240px;background:none;border:0;padding:0;cursor:pointer;color:#fff;font:700 20px Quicksand,sans-serif;text-shadow:0 0 8px #000}
+#abrir b{display:block;position:relative;height:155px;margin-bottom:18px;border-radius:12px;background:linear-gradient(32deg,#ff9fca 49.5%,transparent 50%),linear-gradient(-32deg,#ffb3d5 49.5%,transparent 50%),#ff7fb8;box-shadow:0 0 45px #ff8ac6;animation:s 1.6s ease-in-out infinite}
+#abrir b::before{content:"";position:absolute;inset:0 0 40% 0;background:#ffd0e6;clip-path:polygon(0 0,100% 0,50% 100%)}
+#abrir b::after{content:"♥";position:absolute;top:60%;left:50%;translate:-50% -50%;width:46px;height:46px;line-height:46px;border-radius:50%;background:#c2185b;font-size:26px}
+@keyframes s{0%,50%,100%{transform:none}55%,65%,75%,85%{transform:rotate(-7deg) scale(1.05)}60%,70%,80%,90%{transform:rotate(7deg) scale(1.05)}}
+#carta{position:absolute;inset:5% 16px;max-width:440px;margin:auto;overflow:auto;padding:24px;border-radius:18px;background:#fff6fb;color:#3b1d52;box-shadow:0 0 50px #ff8ac6;font-size:18px;line-height:1.6;animation:c 2.4s ease-out both}
+#carta i{font-style:normal;opacity:0;transition:opacity .4s}#carta i.v{opacity:1}
+@keyframes c{
+0%{transform:scale(.08) rotate(-540deg);clip-path:polygon(20% 8%,48% 0,80% 12%,100% 35%,88% 62%,96% 85%,68% 100%,42% 90%,14% 96%,0 68%,12% 45%,2% 22%);filter:brightness(.7) contrast(1.3)}
+35%{transform:scale(.45) rotate(8deg);clip-path:polygon(14% 4%,52% 12%,90% 2%,86% 32%,100% 58%,84% 98%,62% 86%,30% 100%,4% 88%,16% 60%,0 34%,10% 24%)}
+65%{transform:scale(1.04) rotate(-3deg);clip-path:polygon(2% 0,35% 5%,98% 1%,95% 33%,100% 66%,96% 100%,66% 95%,34% 100%,0 97%,5% 66%,0 33%,3% 20%);filter:brightness(.92)}
+100%{transform:none;clip-path:polygon(0 0,33% 0,100% 0,100% 33%,100% 66%,100% 100%,66% 100%,33% 100%,0 100%,0 66%,0 33%,0 15%)}}
+#carta h2{font-family:Pacifico,cursive;font-weight:400;color:#c2327f;margin:0}
+.cor{position:absolute;bottom:-40px;color:#ff7fb8;pointer-events:none;text-shadow:0 0 10px #ff8ac6;animation:sube 6s linear infinite}
+@keyframes sube{to{transform:translate(30px,-110vh) rotate(40deg);opacity:0}}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:24px;background:#0d093066}
+#menu .glow{margin:0;font-size:clamp(34px,10vw,60px)}
+#menu p{margin:0;font-size:19px;max-width:320px;text-shadow:0 0 8px #000}
+#entrar{font:700 20px Quicksand,sans-serif;color:#2a0f45;background:linear-gradient(90deg,#ff8ac6,#ffe27a);border:0;border-radius:40px;padding:16px 32px;cursor:pointer;box-shadow:0 0 30px #ff8ac6}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<canvas id="c" tabindex="0" aria-label="Cielo. Flechas para girar, Enter para encender una estrella"></canvas>
+<h1 id="h">Un universo para ti</h1>
+<p id="msg" aria-live="polite" hidden>Desliza para girar</p>
+<button id="abrir" hidden><b></b>¡Haz clic en la carta! 👆</button>
+<article id="carta" hidden><h2>¡Feliz cumpleaños, Nicky!</h2>
+<p>Hoy el cielo se puso de acuerdo para escribir tu nombre, porque un día así merece celebrarse en grande.</p>
+<p>Gracias por tu forma de ser, por las risas que contagias y por hacer más bonitos los momentos simples.</p>
+<p>Hay personas que llegan sin hacer ruido y, de pronto, los días se sienten distintos. Tú tienes esa magia: una conversación contigo puede arreglar una tarde entera.</p>
+<p>Me gusta tu manera de mirar las cosas, la emoción con la que hablas de lo que te encanta y esa sonrisa que aparece y lo cambia todo.</p>
+<p>Quiero que sepas que vales muchísimo, no solo por lo que haces, sino por quién eres. Por tu corazón, por tu esencia y por esa luz tan tuya.</p>
+<p>Que en los días buenos celebres sin miedo. Y que en los difíciles recuerdes todo lo que ya lograste, lo fuerte que puedes ser y que no tienes que poder con todo sola.</p>
+<p>Ojalá nunca cambies eso que te hace única. El mundo no necesita otra versión de ti: con esta ya tiene mucha suerte.</p>
+<p>Que este año te llene de aventuras, canciones que quieras repetir, comida rica, abrazos largos, noticias bonitas y risas de esas que hacen doler la panza.</p>
+<p>Que encuentres paz cuando la busques, valor cuando lo necesites y motivos para ilusionarte cuando menos lo esperes.</p>
+<p>Hice este pequeño universo porque un mensaje normal se quedaba corto. Cada estrella lleva un poquito de cariño, y todas juntas dicen tu nombre.</p>
+<p>Deseo que este nuevo año te traiga sueños cumplidos, mucha paz, gente que te quiera bien y mil motivos para sonreír.</p>
+<p>Nunca olvides lo especial que eres. Que brilles hoy y siempre. 💫</p></article>
+<div id="menu"><h2 class="glow">Mini universo de constelaciones</h2><p>Un lugar creado especialmente para ti, Nicky ✨</p><button id="entrar">Entrar a mi universo 🚀</button><p>Sube el volumen 🔊</p></div>
+</main>
+<script>
+const L=[
+[[-1,1.4],[-1,-1.4],[1,1.4],[1,-1.4]],
+[[0,-1.4],[0,0],[0,1.4]],
+[[1,-1],[0,-1.4],[-1,0],[0,1.4],[1,1]],
+[[-1,-1.4],[-1,0],[-1,1.4],[1,-1.4],[1,1.4]],
+[[-1,-1.4],[0,0],[1,-1.4],[0,1.4]]];
+const E=[[[0,1],[1,2],[2,3]],[[0,1],[1,2]],[[0,1],[1,2],[2,3],[3,4]],[[0,1],[1,2],[3,1],[1,4]],[[0,1],[1,2],[1,3]]];
+const T=["Tu sonrisa ilumina cualquier lugar","Eres más especial de lo que imaginas","Contigo el tiempo pasa volando","Tu risa es de mis sonidos favoritos","Que todos tus sueños encuentren camino","Tienes una energía muy bonita","Haces mejores los días comunes","Me encanta tu forma de ser","Mereces todo lo lindo que llegue","Nunca pierdas ese brillo","Qué suerte coincidir contigo","Que hoy te abracen muchísimo","Eres arte sin esforzarte","Tu alegría se contagia","Que este año te sorprenda bonito","Vales muchísimo","Ojalá te veas como te veo","El mundo es más lindo contigo","Que nunca te falten motivos para reír","Hoy todo el cielo celebra contigo","Tu forma de reír es un regalo","Que hoy te sientas muy querida"];
+const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),P=Math.PI*2,A=P/5;
+const bg=Array.from({length:2600},()=>[Math.random()*P,Math.random()*1.6-.3,Math.random()*2+.5,'#fff']);
+const on=L.map(()=>new Map());let W,H,yaw=0,pit=0,n=0,end=0,hits=[],down,fw=[],t0,p=0,go=false;
+$('h').hidden=true;$('entrar').onclick=()=>{go=true;$('menu').hidden=true;$('h').hidden=false};
+const wrap=a=>((a+Math.PI)%P+P)%P-Math.PI;
+function size(){W=c.clientWidth;H=c.clientHeight;c.width=W*devicePixelRatio;c.height=H*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',size);size();
+function star(x,y,r,col){g.fillStyle=col;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()}
+function draw(t){const R=W/1.2,s=Math.min(W*.3,H*.17),k=end?Math.min((t-end)/2500,1):0,z=Math.min(W,600)*.065;
+if(!go){t0=t;yaw=t/6000}else if(p<1){p=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.max(0,Math.min((t-t0)/7000,1));yaw=-2*P*Math.pow(1-p,3);if(p===1){yaw=0;$('h').textContent='Gira tu cielo';$('msg').hidden=false}}
+g.shadowBlur=0;g.fillStyle=`rgb(${13+50*k},${9+15*k},${48+60*k})`;g.fillRect(0,0,W,H);
+bg.forEach(([a,y,r,col],i)=>{g.globalAlpha=.5+.5*Math.sin(t/500+i);g.fillStyle=col;g.fillRect(W/2+wrap(a-yaw)*R,(y+pit*.4)*H,r*(1+k),r*(1+k))});g.globalAlpha=1;
+for(let k=0;k<7;k++){const x=W/2+wrap(k*P/7-yaw)*R,y=H*(.2+(k*.37)%.65),r=W*.45,n2=g.createRadialGradient(x,y,0,x,y,r);n2.addColorStop(0,['#ff5fb033','#5f8bff33','#9b5fff33'][k%3]);n2.addColorStop(1,'#0000');g.fillStyle=n2;g.fillRect(x-r,y-r,2*r,2*r)}
+[[.5,.16,30,'#ff9a76',1],[1.3,.8,44,'#7ee8c9',0],[2.4,.2,22,'#ffd66b',0],[3.2,.82,34,'#c59bff',1],[4.3,.15,40,'#6fb6ff',0],[5.6,.8,26,'#ff7fbf',1]].forEach(([a,y,r,col,an])=>{const x=W/2+wrap(a-yaw)*R,yy=H*y+Math.sin(t/900+a)*8,gr=g.createRadialGradient(x-r*.4,yy-r*.4,2,x,yy,r);gr.addColorStop(0,'#fff');gr.addColorStop(.3,col);gr.addColorStop(1,'#241252');g.fillStyle=gr;g.beginPath();g.arc(x,yy,r,0,P);g.fill();if(an){g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.ellipse(x,yy,r*1.7,r*.4,-.3,-.4,Math.PI+.4);g.stroke()}});
+[[.75,.75,'🧑‍🚀',52],[1.9,.17,'🚀',40],[2.9,.74,'🛸',42],[3.9,.22,'👩‍🚀',54],[5,.7,'🧑‍🚀',44],[5.9,.2,'🌙',46]].forEach(([a,y,em,s2])=>{g.save();g.translate(W/2+wrap(a-yaw)*R,H*y+Math.sin(t/700+a)*16);g.rotate(Math.sin(t/1400+a)*.4);g.font=s2+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(em,0,0);g.restore()});
+const q=(t%3500)/900;if(q<1){const x=W*(1-q*1.2),y=H*(.05+q*.4);g.strokeStyle='#fff';g.lineWidth=2;g.globalAlpha=1-q;g.beginPath();g.moveTo(x,y);g.lineTo(x+70,y-24);g.stroke()}
+g.globalAlpha=Math.max(0,(p-.7)/.3);hits=[];
+L.forEach((pts,i)=>{const d=wrap(i*A-yaw),p=pts.map(([u,v])=>{const x=W/2+d*R+u*s,y=H*(.48+pit*.5)+v*s;return[x+(W/2+(i-2)*z*2.9+u*z-x)*k,y+(H*.17+v*z-y)*k]});
+g.strokeStyle='#ffe27a';g.lineWidth=3;g.shadowColor='#ff8ac6';g.shadowBlur=18;
+E[i].forEach(([a,b])=>{if(on[i].has(a)&&on[i].has(b)){const ta=on[i].get(a),tb=on[i].get(b),q=Math.max(0,Math.min((t-Math.max(ta,tb))/1200,1)),[o,f]=ta<=tb?[p[a],p[b]]:[p[b],p[a]],x=o[0]+(f[0]-o[0])*q,y=o[1]+(f[1]-o[1])*q;g.beginPath();g.moveTo(...o);g.lineTo(x,y);g.stroke();if(q<1)star(x,y,9,'#fff')}});
+p.forEach(([x,y],j)=>{const lit=on[i].has(j);star(x,y,end?9:lit?15:12+3*Math.sin(t/250+j),lit?'#ffe27a':'#ff8ac6');hits.push([x,y,i,j])})});
+if(!end&&p===1){let i=-1;L.forEach((l,k)=>{if(on[k].size<l.length&&(i<0||Math.abs(wrap(k*A-yaw))<Math.abs(wrap(i*A-yaw))))i=k});
+if(i>=0){const j=L[i].findIndex((_,j)=>!on[i].has(j)),h=hits.find(q=>q[2]===i&&q[3]===j),b=Math.sin(t/180)*7,vis=h[0]>20&&h[0]<W-20,der=wrap(i*A-yaw)>0;
+g.save();if(vis)g.translate(h[0],h[1]-24+b);else{g.translate(der?W-14+b:14-b,H*.5);g.rotate(der?-Math.PI/2:Math.PI/2)}
+g.fillStyle='#7ee8ff';g.shadowColor='#7ee8ff';g.beginPath();[[0,0],[-15,-18],[-6,-18],[-6,-40],[6,-40],[6,-18],[15,-18]].forEach(v=>g.lineTo(...v));g.fill();g.restore();
+g.font='700 18px Quicksand,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=6;if(vis)g.fillText('Haz clic aquí',Math.max(70,Math.min(W-70,h[0])),h[1]-72+b);else g.fillText(der?'Desliza hacia allá':'Vuelve hacia allá',der?W-90:90,H*.5-28)}}
+fw.forEach(q=>{q[0]+=q[2];q[1]+=q[3];q[3]+=.03;q[4]--;star(q[0],q[1],4,q[5])});fw=fw.filter(q=>q[4]>0);
+if(end&&fw.length<150&&Math.random()<.05){const x=Math.random()*W,y=Math.random()*H*.6,col=`hsl(${Math.random()*360} 100% 70%)`;for(let i=0;i<40;i++){const a=Math.random()*P,v=Math.random()*3+1;fw.push([x,y,Math.cos(a)*v,Math.sin(a)*v,70,col])}}
+requestAnimationFrame(draw)}
+let au;
+function tono(f,d,v,dur,hasta){if(!au)return;const t=au.currentTime+d,o=au.createOscillator(),a=au.createGain();o.frequency.setValueAtTime(f,t);if(hasta)o.frequency.exponentialRampToValueAtTime(hasta,t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+.05);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a).connect(au.destination);o.start(t);o.stop(t+dur)}
+function audio(){try{if(au){au.resume();return}au=new(window.AudioContext||window.webkitAudioContext)();au.resume();
+const sr=au.sampleRate,bf=au.createBuffer(1,sr*4,sr),dt=bf.getChannelData(0);let v=0;for(let i=0;i<dt.length;i++){v=(v+.02*(Math.random()*2-1))/1.02;dt[i]=v*3}
+const src=au.createBufferSource(),fl=au.createBiquadFilter(),vg=au.createGain(),lf=au.createOscillator(),lg=au.createGain();src.buffer=bf;src.loop=true;fl.type='bandpass';fl.frequency.value=500;fl.Q.value=2;vg.gain.value=.12;lf.frequency.value=.08;lg.gain.value=300;lf.connect(lg).connect(fl.frequency);src.connect(fl).connect(vg).connect(au.destination);src.start();lf.start();
+const acordes=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,440]];let ac=0;const pad=()=>{if(au.state==='running'){acordes[ac++%4].forEach(f=>{const t=au.currentTime,o=au.createOscillator(),a=au.createGain();o.type='triangle';o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.028,t+2);a.gain.linearRampToValueAtTime(0,t+6);o.connect(a).connect(au.destination);o.start(t);o.stop(t+6)});[0,1.4,2.9].forEach(d=>tono(1046*[1,1.5,1.25,2][Math.random()*4|0],d,.035,1.8))}};pad();setInterval(pad,5000)}catch(e){}}
+['pointerdown','pointerup','keydown'].forEach(ev=>addEventListener(ev,audio,true));
+function light(i,j){if(end||on[i].has(j))return;on[i].set(j,performance.now());const nota=[523,587,659,784,880][n%5];tono(nota,0,.15,1.4);tono(nota*2,.08,.06,1.2);tono(300,0,.05,1.2,1800);$('msg').textContent='✨ '+T[n++%T.length];
+if(on.every((o,k)=>o.size===L[k].length)){end=performance.now();[523,659,784,1047,1319,1568,2093].forEach((f,k)=>tono(f,.5+k*.18,.12,2.5));$('h').textContent='¡Nicky!';setTimeout(()=>{$('abrir').hidden=false;$('msg').textContent='Tienes una carta 💗'},3000)}
+else{const f=on.filter((o,k)=>o.size===L[k].length).length;$('h').textContent=f?'Letras: '+f+' de 5':'Gira tu cielo';if(on[i].size===L[i].length)$('msg').textContent+=' · Letra lista, sigue girando'}}
+c.onpointerdown=e=>{if(p<1)return;down={x:e.clientX,y:e.clientY,yaw,pit,m:0};c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!down||end)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.m=Math.max(down.m,Math.hypot(dx,dy));yaw=down.yaw-dx*1.2/W;pit=Math.max(-.25,Math.min(.25,down.pit+dy/H))};
+c.onpointerup=e=>{if(down&&down.m<10){const r=c.getBoundingClientRect(),h=hits.find(([x,y])=>Math.hypot(x-e.clientX+r.left,y-e.clientY+r.top)<28);if(h)light(h[2],h[3])}down=null};
+c.onpointercancel=()=>down=null;
+c.onkeydown=e=>{if(p<1)return;if(e.key==='ArrowLeft')yaw-=.15;if(e.key==='ArrowRight')yaw+=.15;if(e.key==='Enter'){const i=(Math.round(yaw/A)%5+5)%5,j=L[i].findIndex((_,j)=>!on[i].has(j));if(j>=0)light(i,j)}};
+function hoja(){audio();if(!au)return;const n=au.sampleRate*.9,b=au.createBuffer(1,n,au.sampleRate),d=b.getChannelData(0);let e=0;for(let i=0;i<n;i++){if(i%700===0)e=Math.random();d[i]=(Math.random()*2-1)*e*Math.sin(Math.PI*i/n)}const s=au.createBufferSource(),f=au.createBiquadFilter(),a=au.createGain();s.buffer=b;f.type='highpass';f.frequency.value=1800;a.gain.value=.3;s.connect(f).connect(a).connect(au.destination);s.start()}
+function escribir(){const C=$('carta'),ls=[];C.querySelectorAll('h2,p').forEach(el=>{const txt=el.textContent;el.textContent='';txt.split(' ').forEach(w=>{const s=document.createElement('span');s.style.whiteSpace='nowrap';for(const ch of w){const i=document.createElement('i');i.textContent=ch;s.appendChild(i);ls.push(i)}el.append(s,' ')})});
+let k=0,auto=true;const paso=()=>{const i=ls[k++];if(!i)return;i.className='v';if(auto&&i.offsetTop>C.scrollTop+C.clientHeight-50)C.scrollTop=i.offsetTop-C.clientHeight+80;setTimeout(paso,35)};setTimeout(paso,2400);
+C.addEventListener('touchstart',()=>auto=false,{passive:true});C.addEventListener('wheel',()=>auto=false,{passive:true});C.ondblclick=()=>ls.forEach(i=>i.className='v')}
+$('abrir').onclick=()=>{for(let k=0;k<16;k++){const s=document.createElement('span');s.className='cor';s.textContent=k%3?'♥':'✦';s.style.left=Math.random()*95+'%';s.style.fontSize=16+Math.random()*22+'px';s.style.animationDelay=2+Math.random()*5+'s';document.querySelector('main').appendChild(s)}hoja();escribir();$('abrir').hidden=$('msg').hidden=true;$('carta').hidden=false};
+requestAnimationFrame(draw);
+</script></body></html>
